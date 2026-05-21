@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { api } from "../../lib/api";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [successMessage, setSuccessMessage] = useState("");
 
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
@@ -44,13 +46,26 @@ export default function SignupPage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (validateForm()) {
-      console.log({ fullName, email, password });
-      // Handle signup logic here
-      // After successful signup, navigate to home
-      router.push("/");
+      try {
+        const result = await api.register({ fullName, email, password, confirmPassword });
+        if (result.success) {
+          if (result.token) {
+            localStorage.setItem("token", result.token);
+          }
+          setSuccessMessage("Registration successful! Redirecting...");
+          setErrors({});
+          setTimeout(() => {
+            router.push("/");
+          }, 1500);
+        } else {
+          setErrors({ email: result.message || "Signup failed" });
+        }
+      } catch (error) {
+        setErrors({ email: "An error occurred. Please try again." });
+      }
     }
   };
 
@@ -64,7 +79,7 @@ export default function SignupPage() {
       {/* Background image with overlay */}
       <div className="absolute inset-0">
         <Image
-          src="/categories/rudra.jpg"
+          src="/logo.jpg"
           alt="Background"
           fill
           className="object-cover"
@@ -120,6 +135,11 @@ export default function SignupPage() {
 
         {/* Signup Form */}
         <form onSubmit={handleSignup} className="space-y-4">
+          {successMessage && (
+            <div className="bg-green-500/20 border border-green-500 text-green-300 px-4 py-3 rounded-lg text-sm">
+              {successMessage}
+            </div>
+          )}
           {/* Full Name Input */}
           <div>
             <label className="text-gray-300 text-sm block mb-2">Full Name</label>

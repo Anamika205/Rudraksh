@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { api } from "../../lib/api";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -12,12 +13,19 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle login logic here
-    console.log({ email, password, rememberMe });
-    // After successful login, navigate to home
-    router.push("/");
+    try {
+      const result = await api.login({ email, password });
+      if (result.success && result.token) {
+        localStorage.setItem("token", result.token);
+        router.push("/");
+      } else {
+        alert(result.message || "Login failed");
+      }
+    } catch (error) {
+      alert("An error occurred. Please try again.");
+    }
   };
 
   const handleGoogleLogin = () => {
@@ -30,7 +38,7 @@ export default function LoginPage() {
       {/* Background image with overlay */}
       <div className="absolute inset-0">
         <Image
-          src="/categories/rudra.jpg"
+          src="/logo.jpg"
           alt="Background"
           fill
           className="object-cover"

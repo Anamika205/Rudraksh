@@ -1,29 +1,30 @@
-"use client"; // needed for interactivity like search (optional)
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import Navbar from "../components/Navbar"
-import Footer from "../components/Footer"
+import { useState, useEffect } from "react";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import { api } from "../../lib/api";
 
-// Example categories
-const allCategories = [
-  { name: "Rudraksha", image: "/categories/rudra.jpg" },
-  { name: "Bracelets", image: "/categories/rudra.jpg" },
-  { name: "Necklaces", image: "/categories/rudra.jpg" },
-  { name: "Earrings", image: "/categories/rudra.jpg" },
-  { name: "Rings", image: "/categories/rudra.jpg" },
-  { name: "Mala", image: "/categories/rudra.jpg" },
-  { name: "Pendants", image: "/categories/rudra.jpg" },
-  { name: "Healing Stones", image: "/categories/rudra.jpg" },
-];
+interface Category {
+  _id: string;
+  categoryname: string;
+  catimage: string;
+}
 
 export default function CategoryPage() {
   const [search, setSearch] = useState("");
+  const [categories, setCategories] = useState<Category[]>([]);
 
-  // Filter categories based on search input
-  const filteredCategories = allCategories.filter((cat) =>
-    cat.name.toLowerCase().includes(search.toLowerCase())
+  useEffect(() => {
+    api.getCategories().then((data) => {
+      if (data.success) setCategories(data.categories);
+    });
+  }, []);
+
+  const filteredCategories = categories.filter((cat) =>
+    cat.categoryname.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -74,18 +75,18 @@ export default function CategoryPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {filteredCategories.map((cat) => (
             <Link
-              key={cat.name}
-              href={`/category/${cat.name.toLowerCase()}`}
+              key={cat._id}
+              href={`/category/${cat._id}`}
               className="relative block rounded-xl overflow-hidden"
             >
-              <div className="bg-gradient-to-b from-[#4a382f] to-[#2b2018] p-4 rounded-xl h-56 flex items-center justify-center">
+              <div className="bg-gradient-to-b from-[#4a382b] to-[#2b2018] p-4 rounded-xl h-56 flex items-center justify-center">
                 <div className="relative w-full h-40 rounded-lg overflow-hidden">
-                  <Image src={cat.image} alt={cat.name} fill className="object-cover" />
+                  <img src={`http://localhost:4000/${cat.catimage}`} alt={cat.categoryname} className="w-full h-full object-cover" />
                 </div>
               </div>
 
               <div className="absolute left-4 bottom-4 text-white text-sm font-medium">
-                {cat.name}
+                {cat.categoryname}
               </div>
             </Link>
           ))}
